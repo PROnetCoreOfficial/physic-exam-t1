@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>高三物理第一段內容複習</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .svg-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Password Gate View -->
+  <div id="auth-gate" class="flex-1 flex items-center justify-center px-4 py-10">
+    <div class="max-w-sm w-full bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8">
+      <div class="text-center mb-6">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center mx-auto mb-3 text-xl font-bold">：）</div>
+        <h1 class="text-lg font-bold text-slate-900">高三物理第一段內容複習｜破解版</h1>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1.5">請輸入複習密碼後再進入內容</p>
+      </div>
+
+      <form id="auth-form" class="space-y-4">
+        <div>
+          <label for="access-password" class="block text-sm font-semibold text-slate-700 mb-1.5">請輸入密碼：</label>
+          <input
+            type="password"
+            id="access-password"
+            placeholder="請輸入密碼"
+            autocomplete="off"
+            autofocus
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 text-sm focus:border-indigo-500 focus:outline-none transition"
+          />
+          <p id="auth-error" class="hidden mt-2 text-xs font-medium text-rose-600">密碼錯誤，請重新輸入。</p>
+        </div>
+
+        <button
+          type="submit"
+          id="btn-submit-password"
+          class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition cursor-pointer"
+        >
+          提交
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Review Content (Hidden until authenticated) -->
+  <div id="review-app" class="hidden flex-1 flex flex-col">
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+      <div class="max-w-4xl mx-auto px-4 py-3.5 flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shrink-0">：）</div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">高三物理第一段內容複習</h1>
+          <p class="text-xs text-slate-500 truncate">破解版｜共 75 題｜題目與參考答案解析</p>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content: All Questions Vertical Scroll -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 sm:py-8">
+      <div id="questions-list" class="space-y-6"></div>
+    </main>
+  </div>
+
+  <script>
+    // Simple Password Authentication
+    const ACCESS_PASSWORD = "2026";
+    const authGate = document.getElementById("auth-gate");
+    const reviewApp = document.getElementById("review-app");
+    const authForm = document.getElementById("auth-form");
+    const passwordInput = document.getElementById("access-password");
+    const authError = document.getElementById("auth-error");
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (passwordInput.value === ACCESS_PASSWORD) {
+        authError.classList.add("hidden");
+        authGate.classList.add("hidden");
+        reviewApp.classList.remove("hidden");
+        window.scrollTo({ top: 0, behavior: "instant" });
+      } else {
+        authError.classList.remove("hidden");
+        passwordInput.focus();
+        passwordInput.select();
+      }
+    });
+
+    passwordInput.addEventListener("input", () => {
+      if (!authError.classList.contains("hidden")) {
+        authError.classList.add("hidden");
+      }
+    });
+
+    // Reusable clean physics SVG diagrams
+    const SVG = {
+      refractionGlassAir: `
+        <svg viewBox="0 0 360 200" class="w-full max-w-md">
+          <rect x="20" y="100" width="320" height="80" fill="#e0f2fe" />
+          <text x="35" y="35" font-size="13" fill="#475569" font-weight="600">空氣 (n = 1.0)</text>
+          <text x="35" y="165" font-size="13" fill="#0369a1" font-weight="600">玻璃 (n = 1.5)</text>
+          <line x1="20" y1="100" x2="340" y2="100" stroke="#0284c7" stroke-width="2" />
+          <line x1="180" y1="15" x2="180" y2="185" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,5" />
+          <text x="186" y="25" font-size="12" fill="#64748b">法線</text>
+          <defs>
+            <marker id="arr-red" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#dc2626" />
+            </marker>
+          </defs>
+          <line x1="115" y1="175" x2="177" y2="103" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)" />
+          <line x1="180" y1="100" x2="290" y2="30" stroke="#dc2626" stroke-width="2.5" marker-end="url(#arr-red)" />
+          <text x="95" y="145" font-size="12" fill="#dc2626" font-weight="600">入射光</text>
+          <text x="240" y="45" font-size="12" fill="#dc2626" font-weight="600">折射光（遠離法線）</text>
+        </svg>
+      `,
+      opticalFiber: `
+        <svg viewBox="0 0 380 150" class="w-full max-w-md">
+          <rect x="20" y="25" width="340" height="22" fill="#cbd5e1" rx="2" />
+          <rect x="20" y="47" width="340" height="56" fill="#e0f2fe" />
+          <rect x="20" y="103" width="340" height="22" fill="#cbd5e1" rx="2" />
+          <text x="28" y="40" font-size="11" fill="#334155" font-weight="600">外套 (n₂)</text>
+          <text x="28" y="118" font-size="11" fill="#334155" font-weight="600">外套 (n₂)</text>
+          <text x="295" y="80" font-size="12" fill="#0369a1" font-weight="600">內芯 (n₁)</text>
+          <polyline points="20,85 85,47 175,103 265,47 340,92" fill="none" stroke="#ef4444" stroke-width="2.5" />
+          <line x1="85" y1="30" x2="85" y2="75" stroke="#64748b" stroke-width="1" stroke-dasharray="3,3" />
+          <path d="M85,62 A15,15 0 0,1 72,54" fill="none" stroke="#0f172a" stroke-width="1.2" />
+          <text x="64" y="72" font-size="11" fill="#0f172a" font-weight="600">θ</text>
+        </svg>
+      `,
+      thinFilm: `
+        <svg viewBox="0 0 360 190" class="w-full max-w-md">
+          <rect x="30" y="70" width="300" height="40" fill="#bae6fd" opacity="0.7" />
+          <rect x="30" y="110" width="300" height="60" fill="#cbd5e1" opacity="0.6" />
+          <line x1="30" y1="70" x2="330" y2="70" stroke="#0284c7" stroke-width="1.5" />
+          <line x1="30" y1="110" x2="330" y2="110" stroke="#475569" stroke-width="1.5" />
+          <text x="40" y="40" font-size="12" fill="#475569">空氣</text>
+          <text x="40" y="94" font-size="12" fill="#0369a1" font-weight="600">透明薄膜（厚 d）</text>
+          <text x="40" y="145" font-size="12" fill="#334155" font-weight="600">鏡頭玻璃</text>
+          <line x1="150" y1="15" x2="150" y2="70" stroke="#16a34a" stroke-width="2.5" />
+          <line x1="150" y1="70" x2="135" y2="20" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2" />
+          <line x1="150" y1="70" x2="180" y2="110" stroke="#16a34a" stroke-width="2" />
+          <line x1="180" y1="110" x2="210" y2="70" stroke="#dc2626" stroke-width="2" />
+          <line x1="210" y1="70" x2="210" y2="20" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,2" />
+          <text x="108" y="25" font-size="11" fill="#dc2626" font-weight="600">反射光 1</text>
+          <text x="216" y="25" font-size="11" fill="#dc2626" font-weight="600">反射光 2</text>
+        </svg>
+      `,
+      doubleSlit: `
+        <svg viewBox="0 0 380 180" class="w-full max-w-md">
+          <line x1="70" y1="20" x2="70" y2="65" stroke="#1e293b" stroke-width="5" />
+          <line x1="70" y1="75" x2="70" y2="105" stroke="#1e293b" stroke-width="5" />
+          <line x1="70" y1="115" x2="70" y2="160" stroke="#1e293b" stroke-width="5" />
+          <rect x="310" y="20" width="8" height="140" fill="#1e293b" />
+          <text x="55" y="175" font-size="11" fill="#334155">雙狹縫</text>
+          <text x="298" y="175" font-size="11" fill="#334155">光屏</text>
+          <line x1="20" y1="70" x2="65" y2="70" stroke="#ef4444" stroke-width="2" />
+          <line x1="20" y1="110" x2="65" y2="110" stroke="#ef4444" stroke-width="2" />
+          <text x="12" y="94" font-size="12" fill="#ef4444" font-weight="600">λ</text>
+          <line x1="70" y1="70" x2="310" y2="55" stroke="#fca5a5" stroke-width="1.5" />
+          <line x1="70" y1="110" x2="310" y2="55" stroke="#fca5a5" stroke-width="1.5" />
+          <line x1="70" y1="70" x2="310" y2="90" stroke="#f87171" stroke-width="1.5" />
+          <line x1="70" y1="110" x2="310" y2="90" stroke="#f87171" stroke-width="1.5" />
+          <line x1="75" y1="145" x2="305" y2="145" stroke="#64748b" stroke-width="1.2" />
+          <text x="185" y="140" font-size="12" fill="#0f172a" font-weight="600">L</text>
+          <text x="52" y="94" font-size="12" fill="#0f172a" font-weight="600">d</text>
+          <line x1="326" y1="55" x2="326" y2="90" stroke="#dc2626" stroke-width="2" />
+          <text x="332" y="76" font-size="12" fill="#dc2626" font-weight="600">Δx</text>
+        </svg>
+      `,
+      singleSlitIntensity: `
+        <svg viewBox="0 0 380 160" class="w-full max-w-md">
+          <line x1="20" y1="130" x2="360" y2="130" stroke="#64748b" stroke-width="1.5" />
+          <line x1="190" y1="15" x2="190" y2="140" stroke="#94a3b8" stroke-width="1" stroke-dasharray="4,4" />
+          <path d="M 30,130 Q 55,122 70,130 Q 95,105 115,130 Q 145,130 190,25 Q 235,130 265,130 Q 285,105 310,130 Q 325,122 350,130" fill="#dbeafe" stroke="#2563eb" stroke-width="2.5" />
+          <text x="155" y="150" font-size="12" fill="#1e40af" font-weight="600">中央亮紋（最寬最亮）</text>
+          <text x="80" y="102" font-size="11" fill="#475569">次級亮紋</text>
+          <text x="270" y="102" font-size="11" fill="#475569">次級亮紋</text>
+        </svg>
+      `,
+      polarizer: `
+        <svg viewBox="0 0 380 160" class="w-full max-w-md">
+          <line x1="20" y1="80" x2="355" y2="80" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="5,4" />
+          <ellipse cx="120" cy="80" rx="22" ry="50" fill="#e0e7ff" stroke="#4f46e5" stroke-width="2" />
+          <line x1="120" y1="35" x2="120" y2="125" stroke="#4f46e5" stroke-width="2" />
+          <text x="108" y="148" font-size="12" fill="#312e81" font-weight="600">P₁</text>
+          <ellipse cx="240" cy="80" rx="22" ry="50" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+          <line x1="226" y1="44" x2="254" y2="116" stroke="#d97706" stroke-width="2" />
+          <text x="228" y="148" font-size="12" fill="#92400e" font-weight="600">P₂ (夾角 θ)</text>
+          <text x="25" y="65" font-size="12" fill="#0f172a" font-weight="600">自然光</text>
+          <text x="285" y="65" font-size="12" fill="#0f172a" font-weight="600">透射光</text>
+        </svg>
+      `,
+      lcCircuit: `
+        <svg viewBox="0 0 320 160" class="w-full max-w-sm">
+          <polyline points="70,50 70,30 250,30 250,55" fill="none" stroke="#1e293b" stroke-width="2.5" />
+          <polyline points="70,95 70,130 250,130 250,105" fill="none" stroke="#1e293b" stroke-width="2.5" />
+          <!-- Capacitor -->
+          <line x1="48" y1="50" x2="92" y2="50" stroke="#2563eb" stroke-width="3" />
+          <line x1="48" y1="95" x2="92" y2="95" stroke="#2563eb" stroke-width="3" />
+          <text x="58" y="78" font-size="14" fill="#1d4ed8" font-weight="700">C</text>
+          <text x="98" y="55" font-size="12" fill="#dc2626" font-weight="600">+</text>
+          <text x="98" y="100" font-size="12" fill="#2563eb" font-weight="600">−</text>
+          <!-- Inductor -->
+          <path d="M250,55 C265,55 265,67 250,67 C265,67 265,80 250,80 C265,80 265,92 250,92 C265,92 265,105 250,105" fill="none" stroke="#059669" stroke-width="2.5" />
+          <text x="272" y="85" font-size="14" fill="#047857" font-weight="700">L</text>
+        </svg>
+      `,
+      emWaveAxes: `
+        <svg viewBox="0 0 320 190" class="w-full max-w-sm">
+          <defs>
+            <marker id="arr-b" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L5,3 L0,6 Z" fill="#0f172a"/></marker>
+            <marker id="arr-e" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L5,3 L0,6 Z" fill="#dc2626"/></marker>
+            <marker id="arr-m" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0,0 L5,3 L0,6 Z" fill="#2563eb"/></marker>
+          </defs>
+          <!-- Axes -->
+          <line x1="120" y1="115" x2="290" y2="115" stroke="#0f172a" stroke-width="2" marker-end="url(#arr-b)" />
+          <line x1="120" y1="115" x2="120" y2="20" stroke="#0f172a" stroke-width="2" marker-end="url(#arr-b)" />
+          <line x1="120" y1="115" x2="55" y2="170" stroke="#0f172a" stroke-width="2" marker-end="url(#arr-b)" />
+          <text x="295" y="120" font-size="13" font-weight="700">+z</text>
+          <text x="125" y="25" font-size="13" font-weight="700">+y</text>
+          <text x="38" y="176" font-size="13" font-weight="700">+x</text>
+          <!-- E along +y, B along +z -->
+          <line x1="120" y1="115" x2="120" y2="45" stroke="#dc2626" stroke-width="3.5" marker-end="url(#arr-e)" />
+          <text x="130" y="55" font-size="13" fill="#dc2626" font-weight="700">E (+y)</text>
+          <line x1="120" y1="115" x2="215" y2="115" stroke="#2563eb" stroke-width="3.5" marker-end="url(#arr-m)" />
+          <text x="195" y="136" font-size="13" fill="#2563eb" font-weight="700">B (+z)</text>
+        </svg>
+      `,
+      emSpectrum: `
+        <svg viewBox="0 0 420 110" class="w-full max-w-lg">
+          <defs>
+            <linearGradient id="spec" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#94a3b8"/>
+              <stop offset="25%" stop-color="#f97316"/>
+              <stop offset="45%" stop-color="#ef4444"/>
+              <stop offset="55%" stop-color="#22c55e"/>
+              <stop offset="65%" stop-color="#6366f1"/>
+              <stop offset="85%" stop-color="#a855f7"/>
+              <stop offset="100%" stop-color="#4c1d95"/>
+            </linearGradient>
+          </defs>
+          <rect x="20" y="35" width="380" height="24" rx="6" fill="url(#spec)" />
+          <text x="20" y="22" font-size="11" fill="#334155" font-weight="600">← 波長變長（頻率變低）</text>
+          <text x="275" y="22" font-size="11" fill="#334155" font-weight="600">頻率變高（波長變短）→</text>
+          <text x="22" y="78" font-size="10" fill="#1e293b" font-weight="600">無線電波</text>
+          <text x="86" y="78" font-size="10" fill="#1e293b" font-weight="600">微波</text>
+          <text x="135" y="78" font-size="10" fill="#1e293b" font-weight="600">紅外線</text>
+          <text x="190" y="78" font-size="10" fill="#1e293b" font-weight="600">可見光</text>
+          <text x="245" y="78" font-size="10" fill="#1e293b" font-weight="600">紫外線</text>
+          <text x="305" y="78" font-size="10" fill="#1e293b" font-weight="600">X 射線</text>
+          <text x="362" y="78" font-size="10" fill="#1e293b" font-weight="600">γ 射線</text>
+        </svg>
+      `,
+      photoelectricEkNu: `
+        <svg viewBox="0 0 320 190" class="w-full max-w-sm">
+          <line x1="60" y1="20" x2="60" y2="165" stroke="#0f172a" stroke-width="1.5" />
+          <line x1="40" y1="120" x2="290" y2="120" stroke="#0f172a" stroke-width="1.5" />
+          <text x="18" y="28" font-size="12" fill="#0f172a" font-weight="600">Eₖ</text>
+          <text x="282" y="138" font-size="12" fill="#0f172a" font-weight="600">ν</text>
+          <line x1="60" y1="155" x2="135" y2="120" stroke="#2563eb" stroke-width="2" stroke-dasharray="4,3" />
+          <line x1="135" y1="120" x2="265" y2="45" stroke="#2563eb" stroke-width="2.5" />
+          <circle cx="135" cy="120" r="4" fill="#dc2626" />
+          <text x="130" y="138" font-size="12" fill="#dc2626" font-weight="700">ν₀</text>
+          <text x="25" y="160" font-size="11" fill="#475569">−W₀</text>
+        </svg>
+      `,
+      photoelectricIU: `
+        <svg viewBox="0 0 340 190" class="w-full max-w-sm">
+          <line x1="150" y1="20" x2="150" y2="165" stroke="#0f172a" stroke-width="1.5" />
+          <line x1="25" y1="150" x2="315" y2="150" stroke="#0f172a" stroke-width="1.5" />
+          <text x="158" y="28" font-size="12" font-weight="600">光電流 I</text>
+          <text x="295" y="168" font-size="12" font-weight="600">U</text>
+          <path d="M 65,150 Q 120,145 150,105 T 290,55" fill="none" stroke="#dc2626" stroke-width="2.5" />
+          <path d="M 65,150 Q 120,148 150,128 T 290,100" fill="none" stroke="#2563eb" stroke-width="2.5" />
+          <circle cx="65" cy="150" r="4" fill="#0f172a" />
+          <text x="48" y="168" font-size="12" font-weight="700">−Uc</text>
+          <text x="260" y="48" font-size="12" fill="#dc2626" font-weight="600">甲光</text>
+          <text x="260" y="92" font-size="12" fill="#2563eb" font-weight="600">乙光</text>
+        </svg>
+      `,
+      rutherfordScattering: `
+        <svg viewBox="0 0 340 180" class="w-full max-w-sm">
+          <circle cx="210" cy="90" r="10" fill="#dc2626" />
+          <text x="195" y="118" font-size="11" fill="#dc2626" font-weight="600">金原子核</text>
+          <line x1="30" y1="40" x2="310" y2="40" stroke="#2563eb" stroke-width="1.8" />
+          <line x1="30" y1="140" x2="310" y2="140" stroke="#2563eb" stroke-width="1.8" />
+          <path d="M 30,68 Q 185,68 275,28" fill="none" stroke="#059669" stroke-width="2" />
+          <path d="M 30,86 L 175,86 Q 190,86 185,78 Q 178,70 40,55" fill="none" stroke="#d97706" stroke-width="2.2" />
+          <text x="30" y="28" font-size="11" fill="#2563eb" font-weight="600">α 粒子束</text>
+        </svg>
+      `,
+      bohrLevels: `
+        <svg viewBox="0 0 320 190" class="w-full max-w-sm">
+          <line x1="60" y1="30" x2="220" y2="30" stroke="#334155" stroke-width="2" />
+          <line x1="60" y1="55" x2="220" y2="55" stroke="#334155" stroke-width="2" />
+          <line x1="60" y1="95" x2="220" y2="95" stroke="#334155" stroke-width="2" />
+          <line x1="60" y1="160" x2="220" y2="160" stroke="#0f172a" stroke-width="2.5" />
+          <text x="25" y="34" font-size="11" font-weight="600">n=4</text>
+          <text x="25" y="59" font-size="11" font-weight="600">n=3</text>
+          <text x="25" y="99" font-size="11" font-weight="600">n=2</text>
+          <text x="25" y="164" font-size="11" font-weight="600">n=1</text>
+          <text x="230" y="34" font-size="11" fill="#475569">−0.85 eV</text>
+          <text x="230" y="59" font-size="11" fill="#475569">−1.51 eV</text>
+          <text x="230" y="99" font-size="11" fill="#475569">−3.40 eV</text>
+          <text x="230" y="164" font-size="11" fill="#475569">−13.6 eV</text>
+          <line x1="100" y1="55" x2="100" y2="156" stroke="#dc2626" stroke-width="2" />
+          <polygon points="100,160 96,152 104,152" fill="#dc2626" />
+          <line x1="140" y1="55" x2="140" y2="91" stroke="#2563eb" stroke-width="2" />
+          <polygon points="140,95 136,87 144,87" fill="#2563eb" />
+          <line x1="180" y1="95" x2="180" y2="156" stroke="#059669" stroke-width="2" />
+          <polygon points="180,160 176,152 184,152" fill="#059669" />
+        </svg>
+      `,
+      nuclideSymbol: `
+        <svg viewBox="0 0 240 130" class="w-full max-w-xs">
+          <text x="85" y="88" font-size="52" font-weight="700" fill="#0f172a">U</text>
+          <text x="42" y="52" font-size="22" font-weight="700" fill="#dc2626">235</text>
+          <text x="54" y="92" font-size="22" font-weight="700" fill="#2563eb">92</text>
+          <text x="145" y="48" font-size="12" fill="#dc2626" font-weight="600">← 質量數 A</text>
+          <text x="145" y="88" font-size="12" fill="#2563eb" font-weight="600">← 電荷數 Z</text>
+        </svg>
+      `,
+      magneticDeflection: `
+        <svg viewBox="0 0 320 180" class="w-full max-w-sm">
+          <rect x="40" y="20" width="240" height="130" fill="#f1f5f9" stroke="#cbd5e1" rx="8" />
+          <text x="55" y="42" font-size="14" fill="#64748b">×　　×　　×　　×　　×</text>
+          <text x="55" y="75" font-size="14" fill="#64748b">×　　×　　×　　×　　×</text>
+          <text x="55" y="108" font-size="14" fill="#64748b">×　　×　　×　　×　　×</text>
+          <line x1="160" y1="150" x2="160" y2="25" stroke="#0f172a" stroke-width="2" />
+          <path d="M 160,150 Q 152,85 110,25" fill="none" stroke="#dc2626" stroke-width="2.5" />
+          <path d="M 160,150 Q 175,115 245,100" fill="none" stroke="#2563eb" stroke-width="2.5" />
+          <text x="95" y="34" font-size="12" fill="#dc2626" font-weight="700">①</text>
+          <text x="166" y="34" font-size="12" fill="#0f172a" font-weight="700">②</text>
+          <text x="250" y="102" font-size="12" fill="#2563eb" font-weight="700">③</text>
+          <rect x="142" y="150" width="36" height="20" fill="#475569" rx="3" />
+          <text x="148" y="164" font-size="10" fill="#fff">射源</text>
+        </svg>
+      `,
+      penetration: `
+        <svg viewBox="0 0 380 150" class="w-full max-w-md">
+          <rect x="120" y="20" width="6" height="110" fill="#fcd34d" stroke="#d97706" />
+          <rect x="200" y="20" width="14" height="110" fill="#cbd5e1" stroke="#64748b" />
+          <rect x="290" y="20" width="26" height="110" fill="#475569" stroke="#1e293b" />
+          <text x="110" y="144" font-size="11" fill="#92400e" font-weight="600">紙片</text>
+          <text x="192" y="144" font-size="11" fill="#475569" font-weight="600">鋁板</text>
+          <text x="288" y="144" font-size="11" fill="#1e293b" font-weight="600">厚鉛板</text>
+          <line x1="30" y1="45" x2="118" y2="45" stroke="#dc2626" stroke-width="2.5" />
+          <line x1="30" y1="75" x2="198" y2="75" stroke="#2563eb" stroke-width="2.5" />
+          <line x1="30" y1="105" x2="305" y2="105" stroke="#059669" stroke-width="2.5" />
+          <text x="14" y="49" font-size="12" fill="#dc2626" font-weight="700">α</text>
+          <text x="14" y="79" font-size="12" fill="#2563eb" font-weight="700">β</text>
+          <text x="14" y="109" font-size="12" fill="#059669" font-weight="700">γ</text>
+        </svg>
+      `,
+      bindingEnergyCurve: `
+        <svg viewBox="0 0 360 185" class="w-full max-w-sm">
+          <line x1="45" y1="20" x2="45" y2="155" stroke="#0f172a" stroke-width="1.5" />
+          <line x1="45" y1="155" x2="335" y2="155" stroke="#0f172a" stroke-width="1.5" />
+          <text x="10" y="28" font-size="11" font-weight="600">比結合能</text>
+          <text x="295" y="172" font-size="11" font-weight="600">質量數 A</text>
+          <path d="M 52,145 Q 75,55 125,42 Q 185,40 315,62" fill="none" stroke="#4f46e5" stroke-width="3" />
+          <circle cx="125" cy="42" r="4.5" fill="#dc2626" />
+          <text x="112" y="32" font-size="11" fill="#dc2626" font-weight="700">⁵⁶Fe（峰值）</text>
+          <text x="270" y="54" font-size="11" fill="#475569">²³⁸U</text>
+          <text x="64" y="128" font-size="11" fill="#475569">²H</text>
+        </svg>
+      `,
+      chainReaction: `
+        <svg viewBox="0 0 360 170" class="w-full max-w-md">
+          <circle cx="35" cy="85" r="6" fill="#475569" />
+          <line x1="43" y1="85" x2="80" y2="85" stroke="#475569" stroke-width="2" />
+          <circle cx="100" cy="85" r="18" fill="#fef08a" stroke="#ca8a04" stroke-width="2" />
+          <text x="89" y="89" font-size="11" font-weight="700">²³⁵U</text>
+          <line x1="118" y1="78" x2="180" y2="45" stroke="#dc2626" stroke-width="1.8" />
+          <line x1="118" y1="92" x2="180" y2="125" stroke="#dc2626" stroke-width="1.8" />
+          <circle cx="195" cy="40" r="11" fill="#bfdbfe" stroke="#2563eb" />
+          <circle cx="195" cy="130" r="11" fill="#bfdbfe" stroke="#2563eb" />
+          <line x1="120" y1="85" x2="235" y2="85" stroke="#475569" stroke-width="1.5" stroke-dasharray="4,2" />
+          <circle cx="242" cy="85" r="5" fill="#475569" />
+          <text x="255" y="89" font-size="11" fill="#334155" font-weight="600">新產生的中子繼續轟擊</text>
+          <text x="20" y="68" font-size="11" fill="#334155">入射中子</text>
+        </svg>
+      `,
+      quarkModel: `
+        <svg viewBox="0 0 360 150" class="w-full max-w-sm">
+          <!-- Proton -->
+          <circle cx="95" cy="75" r="46" fill="#fee2e2" stroke="#dc2626" stroke-width="2" />
+          <circle cx="80" cy="60" r="14" fill="#ef4444" />
+          <circle cx="110" cy="60" r="14" fill="#ef4444" />
+          <circle cx="95" cy="92" r="14" fill="#3b82f6" />
+          <text x="76" y="64" font-size="12" fill="#fff" font-weight="700">u</text>
+          <text x="106" y="64" font-size="12" fill="#fff" font-weight="700">u</text>
+          <text x="91" y="96" font-size="12" fill="#fff" font-weight="700">d</text>
+          <text x="78" y="138" font-size="12" fill="#991b1b" font-weight="700">質子 (+e)</text>
+          <!-- Neutron -->
+          <circle cx="265" cy="75" r="46" fill="#e0f2fe" stroke="#0284c7" stroke-width="2" />
+          <circle cx="265" cy="56" r="14" fill="#ef4444" />
+          <circle cx="248" cy="88" r="14" fill="#3b82f6" />
+          <circle cx="282" cy="88" r="14" fill="#3b82f6" />
+          <text x="261" y="60" font-size="12" fill="#fff" font-weight="700">u</text>
+          <text x="244" y="92" font-size="12" fill="#fff" font-weight="700">d</text>
+          <text x="278" y="92" font-size="12" fill="#fff" font-weight="700">d</text>
+          <text x="248" y="138" font-size="12" fill="#075985" font-weight="700">中子 (0)</text>
+        </svg>
+      `
+    };
+
+    // 75 Expanded Questions (Original 1..25 -> 3 new questions each, ordered 1..25)
+    const ALL_QUESTIONS = [
+      // === 原第 1 題知識點：光的折射與頻率、波速、波長變化 ===
+      {
+        id: 1, kp: 1, topic: "波動光學", kpTitle: "光的折射與波速波長變化",
+        svg: SVG.refractionGlassAir,
+        question: "如圖所示，一束單色光由玻璃（折射率 n＝1.5）斜射入空氣中，折射光線遠離法線。則這束光進入空氣後，下列敘述何者正確？",
+        options: [
+          "傳播速度變大，波長變長，頻率不變",
+          "傳播速度變小，波長變短，頻率不變",
+          "傳播速度變大，波長不變，頻率變大",
+          "傳播速度、波長與頻率均不改變"
+        ],
+        answer: 0,
+        explanation: "光的頻率由光源決定，進入不同介質時頻率不變；由光密介質（玻璃）進入光疏介質（空氣），波速 v＝c/n 變大，由 v＝λν 可知波長 λ 隨之變長。"
+      },
+      {
+        id: 2, kp: 1, topic: "波動光學", kpTitle: "光的折射與波速波長變化",
+        question: "已知水對紫光的折射率略大於對紅光的折射率。當一束包含紅光與紫光的複色光由空氣斜射入水中後，在水中傳播時兩者相比：",
+        options: [
+          "紫光的波速較大，波長較長",
+          "紅光的波速較大，且紅光的折射角較大",
+          "兩者在水中波速相同，因為同為可見光",
+          "紫光的頻率在進入水中後會減小"
+        ],
+        answer: 1,
+        explanation: "由 v＝c/n 可知，紅光折射率較小，因此在水中的傳播速度較大；且紅光偏折較少，折射角較大。兩者的頻率在進入水中後均維持不變。"
+      },
+      {
+        id: 3, kp: 1, topic: "波動光學", kpTitle: "光的折射與波速波長變化",
+        question: "某單色光在真空中的波長為 λ₀、頻率為 ν₀、光速為 c。當它垂直射入折射率為 n（n＞1）的透明液體中時，其在液體中的波長 λ 與頻率 ν 分別為？",
+        options: [
+          "λ＝nλ₀，ν＝ν₀",
+          "λ＝λ₀/n，ν＝ν₀/n",
+          "λ＝λ₀/n，ν＝ν₀",
+          "λ＝λ₀，ν＝nν₀"
+        ],
+        answer: 2,
+        explanation: "光進入任何介質時頻率 ν＝ν₀ 保持不變；波速變為 v＝c/n，因此波長 λ＝v/ν＝c/(nν₀)＝λ₀/n。"
+      },
+
+      // === 原第 2 題知識點：光纖與全反射條件 ===
+      {
+        id: 4, kp: 2, topic: "波動光學", kpTitle: "光纖與全反射條件",
+        svg: SVG.opticalFiber,
+        question: "如圖為光導纖維的剖面結構，光線在內芯（折射率 n₁）與外套（折射率 n₂）的界面不斷發生全反射而向前傳播。關於發生全反射的條件，下列何者正確？",
+        options: [
+          "必須滿足 n₁＞n₂，且光在界面的入射角 θ 必須小於臨界角",
+          "必須滿足 n₁＜n₂，且光在界面的入射角 θ 必須大於臨界角",
+          "必須滿足 n₁＞n₂，且光在界面的入射角 θ 必須大於等於臨界角",
+          "只要 n₁≠n₂，無論入射角 θ 為多少都能發生全反射"
+        ],
+        answer: 2,
+        explanation: "全反射必須同時滿足兩個條件：(1) 光從光密介質射向光疏介質，即 n₁＞n₂；(2) 入射角大於或等於臨界角 C（sin C＝n₂/n₁）。"
+      },
+      {
+        id: 5, kp: 2, topic: "波動光學", kpTitle: "光纖與全反射條件",
+        question: "在光纖製造中，若保持內芯的折射率 n₁ 不變，而將外套更換為折射率 n₂ 更小的材料，則內芯與外套界面的臨界角 C 將如何變化？",
+        options: [
+          "臨界角 C 變小，光線更容易滿足全反射條件",
+          "臨界角 C 變大，光線更難發生全反射",
+          "臨界角 C 不變，只與內芯材料有關",
+          "臨界角 C 變為 90°，光線沿直線穿出外套"
+        ],
+        answer: 0,
+        explanation: "臨界角滿足 sin C＝n₂/n₁。當 n₁ 不變、n₂ 減小時，sin C 減小，故臨界角 C 變小，入射角更容易大於臨界角而發生全反射。"
+      },
+      {
+        id: 6, kp: 2, topic: "波動光學", kpTitle: "光纖與全反射條件",
+        question: "關於光導纖維在現代通訊中的應用與物理原理，下列敘述何者錯誤？",
+        options: [
+          "光纖通訊具有傳輸容量大、抗電磁干擾能力強的優點",
+          "當光在內芯與外套界面發生全反射時，幾乎所有能量都留在內芯中繼續傳播",
+          "若光纖彎曲得過於劇烈，可能使光在界面的入射角小於臨界角而漏光",
+          "光在光纖內芯中傳播的速度等於真空中的光速 c"
+        ],
+        answer: 3,
+        explanation: "內芯材料是玻璃或透明塑膠，折射率 n₁＞1，因此光在內芯中的傳播速度 v＝c/n₁ 小於真空中的光速 c；其餘三項敘述皆正確。"
+      },
+
+      // === 原第 3 題知識點：薄膜干涉（增透膜） ===
+      {
+        id: 7, kp: 3, topic: "波動光學", kpTitle: "薄膜干涉（增透膜）",
+        svg: SVG.thinFilm,
+        question: "如圖所示，高級光學鏡頭表面常鍍有一層增透膜（折射率介於空氣與玻璃之間）。若薄膜厚度取綠光在膜中波長的 1/4，當綠光垂直入射時，反射光 1 與反射光 2 會如何？",
+        options: [
+          "光程差約為半個波長，發生相消干涉使反射減弱",
+          "光程差約為一個波長，發生相長干涉使反射增強",
+          "兩束反射光頻率不同，無法產生干涉現象",
+          "膜厚必須取真空中波長的 1/4 才會有相消干涉"
+        ],
+        answer: 0,
+        explanation: "光在薄膜上下表面均從光疏介質射向光密介質反射（兩次反射均有半波損失，彼此抵消），故兩束反射光的光程差等於膜厚的兩倍（2d＝λ_膜/2），恰好為半個波長而相消干涉。"
+      },
+      {
+        id: 8, kp: 3, topic: "波動光學", kpTitle: "薄膜干涉（增透膜）",
+        question: "承接增透膜的原理（膜的折射率介於空氣與玻璃之間），若誤將薄膜厚度鍍成某單色光在膜中波長的 1/2，則該單色光垂直照射時，上下兩表面反射光的干涉結果為？",
+        options: [
+          "完全相消，反射光消失",
+          "光程差為一個波長，發生相長干涉使反射光增強",
+          "發生全反射，光無法進入玻璃",
+          "透射光強度達到最大值"
+        ],
+        answer: 1,
+        explanation: "當厚度 d＝λ_膜/2 時，往返光程差 2d＝λ_膜（一個波長），且上下表面反射條件相同，故兩束反射光振動步調一致，發生相長干涉（反射增強）。"
+      },
+      {
+        id: 9, kp: 3, topic: "波動光學", kpTitle: "薄膜干涉（增透膜）",
+        question: "鍍有綠光增透膜的相機鏡頭，在白光照射下通常看起來呈現淡紫色或紅紫色，其主要原因是？",
+        options: [
+          "薄膜本身含有紫色的化學染料",
+          "白光中的紫光與紅光發生了全反射",
+          "薄膜主要消除了對人眼最敏感的綠光反射，而紅光與藍紫光仍有部分反射",
+          "綠光被薄膜完全吸收轉化為熱能"
+        ],
+        answer: 2,
+        explanation: "增透膜厚度是針對波長居中的綠光設計（d＝λ_綠/4），因此綠光反射最弱，而波長較長的紅光與較短的紫光未完全滿足相消條件，混合反射後呈現淡紫色。"
+      },
+
+      // === 原第 4 題知識點：雙縫干涉條紋間距 ===
+      {
+        id: 10, kp: 4, topic: "波動光學", kpTitle: "雙縫干涉條紋間距",
+        svg: SVG.doubleSlit,
+        question: "如圖為雙縫干涉實驗裝置，相鄰兩亮紋的間距 Δx＝(L/d)λ。若分別用紅光與紫光進行同一裝置的實驗，兩者條紋間距的比較何者正確？",
+        options: [
+          "紫光的波長較短，故條紋間距 Δx 較大",
+          "紅光的波長較長，故條紋間距 Δx 較大",
+          "紅光與紫光的條紋間距完全相同",
+          "改用白光照射時，中央亮紋會呈現黑色"
+        ],
+        answer: 1,
+        explanation: "由 Δx＝(L/d)λ 可知，當 L 與 d 固定時，Δx 與波長 λ 成正比。紅光波長大於紫光，因此紅光的條紋間距較大。"
+      },
+      {
+        id: 11, kp: 4, topic: "波動光學", kpTitle: "雙縫干涉條紋間距",
+        question: "在雙縫干涉實驗中，若保持單色光的波長 λ 不變，將雙縫間距 d 減小為原來的一半，同時將雙縫到光屏的距離 L 也減小為原來的一半，則光屏上相鄰亮紋的間距 Δx 會？",
+        options: [
+          "變為原來的 4 倍",
+          "變為原來的 1/4",
+          "變為原來的 2 倍",
+          "保持不變"
+        ],
+        answer: 3,
+        explanation: "依據公式 Δx＝(L/d)λ，當 L 變為 L/2 且 d 變為 d/2 時，比值 L/d 維持不變，故相鄰亮紋間距 Δx 保持不變。"
+      },
+      {
+        id: 12, kp: 4, topic: "波動光學", kpTitle: "雙縫干涉條紋間距",
+        question: "某同學在雙縫干涉實驗中，發現光屏上的干涉條紋過於密集而不易測量寬度。下列哪一項調整能使條紋間距變寬？",
+        options: [
+          "將雙縫到光屏的距離 L 調近一些",
+          "換用頻率更高的單色光作為光源",
+          "換用雙縫間距 d 更小的雙狹縫片",
+          "將整個實驗裝置浸入水中進行"
+        ],
+        answer: 2,
+        explanation: "欲增大 Δx＝(L/d)λ，可增大 L、減小 d 或增大 λ。換用 d 更小的雙狹縫可使條紋變寬；頻率越高或浸入水中都會使波長 λ 變短，導致條紋更密集。"
+      },
+
+      // === 原第 5 題知識點：單縫繞射圖樣特徵 ===
+      {
+        id: 13, kp: 5, topic: "波動光學", kpTitle: "單縫繞射圖樣特徵",
+        svg: SVG.singleSlitIntensity,
+        question: "如圖為單色光通過單狹縫後在光屏上的光強分布曲線。關於單縫繞射條紋與雙縫干涉條紋的差異，下列敘述何者正確？",
+        options: [
+          "單縫繞射條紋為等寬、等間距且亮度均勻的條紋",
+          "單縫繞射的中央亮紋最寬且最亮，兩側亮紋寬度約為中央亮紋的一半且亮度迅速減弱",
+          "雙縫干涉的中央亮紋寬度是兩側亮紋寬度的兩倍",
+          "兩者都能產生明暗相間的條紋，因此條紋分布特徵完全無法區分"
+        ],
+        answer: 1,
+        explanation: "單縫繞射最顯著的特徵是中央亮紋特別寬（約為其餘各級亮紋寬度的 2 倍）且亮度最高，往兩側亮度急劇衰減；而雙縫干涉的各亮紋則是等寬且等間距的。"
+      },
+      {
+        id: 14, kp: 5, topic: "波動光學", kpTitle: "單縫繞射圖樣特徵",
+        question: "用同一束單色光垂直照射寬度可調的單狹縫，當把狹縫的寬度逐漸調窄時（仍能形成繞射圖樣），光屏上中央亮紋的寬度會如何變化？",
+        options: [
+          "逐漸變寬，繞射現象更明顯",
+          "逐漸變窄，最後變成一條細線",
+          "保持不變，只取決於光的波長",
+          "中央亮紋變成暗紋"
+        ],
+        answer: 0,
+        explanation: "障礙物或狹縫尺寸越小（越接近光的波長），繞射現象越明顯，因此單縫變窄會使光束發散角度變大，中央亮紋變寬。"
+      },
+      {
+        id: 15, kp: 5, topic: "波動光學", kpTitle: "單縫繞射圖樣特徵",
+        question: "用同一套單縫繞射裝置，先後以紅光和藍光垂直照射單狹縫。關於光屏上兩者的中央亮紋寬度，下列比較何者正確？",
+        options: [
+          "藍光的中央亮紋較寬，因為藍光頻率較高",
+          "紅光的中央亮紋較寬，因為紅光波長較長、繞射更明顯",
+          "兩者中央亮紋寬度相同，因為狹縫寬度相同",
+          "只有紅光能發生繞射，藍光無法發生繞射"
+        ],
+        answer: 1,
+        explanation: "波長越長，繞射現象越明顯。紅光波長大於藍光，因此通過同一狹縫時，紅光的中央亮紋較藍光更寬。"
+      },
+
+      // === 原第 6 題知識點：光的偏振現象 ===
+      {
+        id: 16, kp: 6, topic: "波動光學", kpTitle: "光的偏振現象",
+        svg: SVG.polarizer,
+        question: "如圖所示，自然光先通過偏振片 P₁，再通過偏振片 P₂。若保持 P₁ 不動，將 P₂ 繞光傳播方向從兩者偏振方向平行（θ＝0°）慢慢旋轉至垂直（θ＝90°），透射光強度會？",
+        options: [
+          "始終保持不變",
+          "由最亮逐漸減弱，到 θ＝90° 時幾乎完全消光",
+          "由最暗逐漸增強，到 θ＝90° 時達到最亮",
+          "在 θ＝45° 時完全消失"
+        ],
+        answer: 1,
+        explanation: "自然光通過 P₁ 後成為線偏振光。根據馬呂斯定律，P₂ 與 P₁ 夾角為 0° 時透射光最強；旋轉至 90°（正交）時，振動方向與 P₂ 透振方向垂直，光幾乎無法通過。"
+      },
+      {
+        id: 17, kp: 6, topic: "波動光學", kpTitle: "光的偏振現象",
+        question: "在波動分類中，為什麼光波可以產生偏振現象，而空氣中的聲波卻不能產生偏振現象？",
+        options: [
+          "因為光波是電磁波而聲波不是",
+          "因為光速遠大於聲速",
+          "因為偏振是橫波特有的現象，光波是橫波而空氣中的聲波是縱波",
+          "因為聲波的波長太長，無法通過偏振片"
+        ],
+        answer: 2,
+        explanation: "偏振現象是指波的振動方向相對於傳播方向呈現不對稱性，只有振動方向垂直於傳播方向的橫波才具有偏振性；空氣中的聲波是縱波，沒有偏振現象。"
+      },
+      {
+        id: 18, kp: 6, topic: "波動光學", kpTitle: "光的偏振現象",
+        question: "下列日常生活中的光學現象或技術，哪一項主要是利用「光的偏振」原理？",
+        options: [
+          "釣魚時配戴偏光太陽眼鏡以消除水面的刺眼反光",
+          "雨後天空出現彩虹",
+          "肥皂泡在陽光下呈現五彩斑斕的顏色",
+          "放大鏡將太陽光聚焦點燃紙張"
+        ],
+        answer: 0,
+        explanation: "水面反射光具有很強的水平偏振分量，偏光太陽眼鏡只讓垂直偏振光通過，從而有效濾除眩光；彩虹是色散，肥皂泡是薄膜干涉，放大鏡是折射聚焦。"
+      },
+
+      // === 原第 7 題知識點：LC 振盪電路的能量轉換 ===
+      {
+        id: 19, kp: 7, topic: "電磁波與電路", kpTitle: "LC 振盪電路的能量轉換",
+        svg: SVG.lcCircuit,
+        question: "在圖示的理想 LC 振盪電路中，當電容器剛充電完畢、極板間電壓達到最大值的瞬間，下列關於電路狀態的敘述何者正確？",
+        options: [
+          "電路中的電流達到最大值，磁場能最大",
+          "線圈中的磁場能與電容器的電場能相等",
+          "電路中的電流為零，全部能量都以電場能形式儲存在電容器中",
+          "電容器兩端電壓為零，電場能為零"
+        ],
+        answer: 2,
+        explanation: "當電容器極板帶電量與電壓達到最大時，放電尚未開始（或充電剛結束），此時電流為零，線圈磁場能為零，電路總能量全部轉化為電容器的電場能。"
+      },
+      {
+        id: 20, kp: 7, topic: "電磁波與電路", kpTitle: "LC 振盪電路的能量轉換",
+        question: "在 LC 振盪電路中，當電容器從極板電量最大開始「放電」直到電量減為零的過程中，電場能與磁場能的變化為何？",
+        options: [
+          "電場能不斷減小，磁場能不斷增大，電流逐漸增大",
+          "電場能不斷增大，磁場能不斷減小，電流逐漸減小",
+          "電場能與磁場能同時增大",
+          "電場能與磁場能始終保持不變"
+        ],
+        answer: 0,
+        explanation: "放電過程中，電容器極板電荷量減少，電場能減小；同時電路電流從零逐漸增大，線圈中的磁場能不斷增大，電場能轉化為磁場能。"
+      },
+      {
+        id: 21, kp: 7, topic: "電磁波與電路", kpTitle: "LC 振盪電路的能量轉換",
+        question: "已知理想 LC 振盪電路的固有週期公式為 T＝2π√(LC)。若保持線圈的自感係數 L 不變，將電容器的電容 C 增大為原來的 4 倍，則該電路的振盪頻率會變為原來的幾倍？",
+        options: [
+          "4 倍",
+          "2 倍",
+          "1/2 倍",
+          "1/4 倍"
+        ],
+        answer: 2,
+        explanation: "由 T＝2π√(LC) 可知，當 C 變為 4C 時，週期 T 變為原來的 √4＝2 倍；因為頻率 ν＝1/T，所以振盪頻率變為原來的 1/2 倍。"
+      },
+
+      // === 原第 8 題知識點：電磁波 E、B 與傳播方向 ===
+      {
+        id: 22, kp: 8, topic: "電磁波與電路", kpTitle: "電磁波 E、B 與傳播方向",
+        svg: SVG.emWaveAxes,
+        question: "在右手直角坐標系（x、y、z）中，某時刻一列平面電磁波的電場方向沿 +y，磁場方向沿 +z，如圖所示。則這列電磁波的傳播方向為？",
+        options: [
+          "+x 方向",
+          "−x 方向",
+          "+y 方向",
+          "−z 方向"
+        ],
+        answer: 0,
+        explanation: "根據電磁波傳播方向與 E×B 一致的右手定則（四指由 E 方向 +y 轉向 B 方向 +z），大拇指指向 +x 方向，即為電磁波的傳播方向。"
+      },
+      {
+        id: 23, kp: 8, topic: "電磁波與電路", kpTitle: "電磁波 E、B 與傳播方向",
+        question: "一列電磁波沿 −x 方向傳播，某時刻在空間某處測得磁場方向沿 +y 方向（x、y、z 為右手直角坐標系），則此時該處的電場方向為？",
+        options: [
+          "−y 方向",
+          "+z 方向",
+          "−z 方向",
+          "+x 方向"
+        ],
+        answer: 1,
+        explanation: "需滿足 E×B 指向傳播方向 −x。在右手坐標系中，(+z)×(+y)＝−x，故此時電場方向沿 +z 方向。"
+      },
+      {
+        id: 24, kp: 8, topic: "電磁波與電路", kpTitle: "電磁波 E、B 與傳播方向",
+        question: "關於空間中傳播的電磁波，下列關於電場向量 E 與磁場向量 B 的敘述何者正確？",
+        options: [
+          "E 與 B 互相平行，且與傳播方向垂直",
+          "E 與 B 互相垂直，但兩者相位總是相差 180°",
+          "E 與 B 互相垂直，兩者同時達到最大值與零，且都垂直於傳播方向",
+          "E 垂直於傳播方向，而 B 平行於傳播方向"
+        ],
+        answer: 2,
+        explanation: "電磁波是橫波，電場 E、磁場 B 與傳播方向三者兩兩互相垂直，且在真空或均勻介質中 E 與 B 同相位（同時達到峰值、同時為零）。"
+      },
+
+      // === 原第 9 題知識點：無線電波的發射與接收 ===
+      {
+        id: 25, kp: 9, topic: "電磁波與電路", kpTitle: "無線電波的發射與接收",
+        question: "在無線電廣播的發射過程中，電台常把聲音訊號轉變為電訊號後「加載」到高頻電磁波上再發射出去，這個過程稱為什麼？",
+        options: [
+          "調諧",
+          "調變（調製）",
+          "檢波（解調）",
+          "全反射"
+        ],
+        answer: 1,
+        explanation: "將低頻訊號（如聲音、影像）加載到高頻載波上的過程稱為調變（調製）；接收端選擇特定電台稱為調諧，從高頻波中還原出低頻訊號稱為檢波（解調）。"
+      },
+      {
+        id: 26, kp: 9, topic: "電磁波與電路", kpTitle: "無線電波的發射與接收",
+        question: "收聽廣播時，我們轉動收音機的選台旋鈕（實質上是調整可變電容器的電容），使收音機電路的固有頻率等於想收聽電台的電磁波頻率，這是利用了什麼原理？",
+        options: [
+          "電諧振（共振）現象",
+          "光的干涉現象",
+          "光電效應",
+          "靜電屏蔽"
+        ],
+        answer: 0,
+        explanation: "當接收電路的固有頻率與空間中某電台電磁波的頻率相等時，電路中會產生最強的感應電流，這種現象稱為電諧振（調諧）。"
+      },
+      {
+        id: 27, kp: 9, topic: "電磁波與電路", kpTitle: "無線電波的發射與接收",
+        question: "為了把電磁波的能量有效地向遠方空間輻射出去，發射端的振盪電路必須滿足下列哪一項條件？",
+        options: [
+          "振盪頻率越低越好，且電路必須完全封閉",
+          "必須使用直流電源直接接在天線上",
+          "振盪頻率必須足夠高，且採用開放式電路（天線與地線張開）",
+          "天線長度必須遠小於電磁波的波長"
+        ],
+        answer: 2,
+        explanation: "電磁波輻射功率與振盪頻率的四次方成正比，因此需要高頻振盪；此外，必須把閉合的 LC 電路改造成開放電路，才能讓電場與磁場分布到廣大空間。"
+      },
+
+      // === 原第 10 題知識點：電磁波譜與應用 ===
+      {
+        id: 28, kp: 10, topic: "電磁波與電路", kpTitle: "電磁波譜與應用",
+        svg: SVG.emSpectrum,
+        question: "觀察電磁波譜，下列各組電磁波按照「波長由長到短」的順序排列，何者正確？",
+        options: [
+          "X 射線、紫外線、可見光、紅外線",
+          "無線電波、紅外線、紫外線、γ 射線",
+          "微波、可見光、紅外線、X 射線",
+          "γ 射線、微波、可見光、無線電波"
+        ],
+        answer: 1,
+        explanation: "電磁波依波長由長到短（頻率由低到高）依序為：無線電波 → 微波 → 紅外線 → 可見光 → 紫外線 → X 射線 → γ 射線。"
+      },
+      {
+        id: 29, kp: 10, topic: "電磁波與電路", kpTitle: "電磁波譜與應用",
+        question: "下列日常生活中常見的設備與其主要利用的電磁波波段配對，何者完全正確？",
+        options: [
+          "驗鈔機辨識螢光防偽標記——紅外線",
+          "家用微波爐加熱食物——X 射線",
+          "機場安檢機透視旅客行李——X 射線",
+          "醫院紫外線消毒燈——無線電波"
+        ],
+        answer: 2,
+        explanation: "機場安檢利用穿透力強的 X 射線透視行李；驗鈔機利用紫外線激發螢光物質；微波爐利用微波使水分子共振加熱。"
+      },
+      {
+        id: 30, kp: 10, topic: "電磁波與電路", kpTitle: "電磁波譜與應用",
+        question: "關於紅外線與紫外線的特點比較，下列敘述何者正確？",
+        options: [
+          "紅外線的熱效應顯著，紫外線的化學效應與殺菌作用較強",
+          "紅外線頻率高於紫外線，因此光子能量較大",
+          "紅外線只能透過固體傳播，不能在真空中傳播",
+          "紫外線的波長比紅外線更長，更容易繞過障礙物"
+        ],
+        answer: 0,
+        explanation: "紅外線波長較長、熱效應明顯（常用於加熱、遙控、夜視）；紫外線頻率較高、光子能量較大，具有明顯的化學效應、螢光效應與殺菌作用。"
+      },
+
+      // === 原第 11 題知識點：逸出功與截止頻率 ===
+      {
+        id: 31, kp: 11, topic: "量子與原子物理", kpTitle: "光電效應逸出功與截止頻率",
+        svg: SVG.photoelectricEkNu,
+        question: "如圖為某金屬發生光電效應時，光電子最大初動能 Eₖ 與入射光頻率 ν 的關係直線。下列關於該圖線斜率與橫軸截距 ν₀ 的敘述，何者正確？",
+        options: [
+          "直線斜率代表金屬的逸出功 W₀，ν₀ 隨光強改變",
+          "直線斜率為普朗克常量 h，橫軸截距 ν₀ 為該金屬的截止頻率",
+          "不同金屬繪出的直線斜率各不相同，但截距 ν₀ 都相同",
+          "縱軸截距代表光電子的最大初動能"
+        ],
+        answer: 1,
+        explanation: "由愛因斯坦光電效應方程 Eₖ＝hν－W₀ 可知，Eₖ–ν 圖線的斜率固定為普朗克常量 h（與金屬種類無關），橫軸截距 ν₀＝W₀/h 為該金屬的截止頻率，縱軸截距為 −W₀。"
+      },
+      {
+        id: 32, kp: 11, topic: "量子與原子物理", kpTitle: "光電效應逸出功與截止頻率",
+        question: "已知金屬鉀的逸出功為 2.25 eV，金屬鎢的逸出功為 4.54 eV。若用同一束高頻紫外光分別照射這兩種金屬且都能發生光電效應，則兩者相比：",
+        options: [
+          "鉀的截止頻率較高，逸出的光電子最大初動能較小",
+          "鎢的截止頻率較高，逸出的光電子最大初動能較小",
+          "兩者截止頻率相同，但鎢逸出的光電子最大初動能較大",
+          "金屬的逸出功會隨入射光頻率的增大而增大"
+        ],
+        answer: 1,
+        explanation: "由 W₀＝hν₀ 可知，鎢的逸出功較大，故截止頻率 ν₀ 較高；在同一頻率 ν 光照下，Eₖ＝hν－W₀，逸出功越大的鎢，光電子最大初動能 Eₖ 越小。"
+      },
+      {
+        id: 33, kp: 11, topic: "量子與原子物理", kpTitle: "光電效應逸出功與截止頻率",
+        question: "若某金屬發生光電效應的極限波長（截止波長）為 λ₀，真空中的光速為 c，普朗克常量為 h，則該金屬的逸出功 W₀ 可表示為？",
+        options: [
+          "W₀＝hcλ₀",
+          "W₀＝hλ₀/c",
+          "W₀＝hc/λ₀",
+          "W₀＝c/(hλ₀)"
+        ],
+        answer: 2,
+        explanation: "截止頻率 ν₀＝c/λ₀，代入逸出功公式 W₀＝hν₀，可得 W₀＝hc/λ₀。"
+      },
+
+      // === 原第 12 題知識點：光強與光電子數目、最大初動能的關係 ===
+      {
+        id: 34, kp: 12, topic: "量子與原子物理", kpTitle: "光強與光電子數目、最大初動能",
+        svg: SVG.photoelectricIU,
+        question: "如圖所示，用甲、乙兩束單色光分別照射同一光電管陰極，得到光電流 I 與外加電壓 U 的關係曲線。由圖中曲線可以判斷出：",
+        options: [
+          "甲光與乙光頻率相同，但甲光的強度較大",
+          "甲光的頻率高於乙光，因為甲光的飽和光電流較大",
+          "乙光的遏止電壓比甲光小，故乙光波長較長",
+          "甲光照射時逸出的光電子最大初動能大於乙光"
+        ],
+        answer: 0,
+        explanation: "圖中兩條曲線的遏止電壓 −U_c 相同，表示光電子最大初動能相等，故甲、乙兩光頻率相同；而甲光的飽和光電流較大，代表單位時間逸出的光電子較多，即甲光強度較大。"
+      },
+      {
+        id: 35, kp: 12, topic: "量子與原子物理", kpTitle: "光強與光電子數目、最大初動能",
+        question: "用某單色光照射金屬表面已能發生光電效應。若保持入射光的「強度」（單位面積功率）不變，改用頻率更高的單色光照射，則：",
+        options: [
+          "光電子的最大初動能減小，遏止電壓減小",
+          "光電子的最大初動能增大，遏止電壓增大",
+          "光電子的最大初動能不變，但光電子數目增多",
+          "金屬的逸出功隨頻率升高而等比例增大"
+        ],
+        answer: 1,
+        explanation: "根據 Eₖ＝hν－W₀＝eU_c，入射光頻率 ν 升高時，單個光子能量增大，因此逸出光電子的最大初動能 Eₖ 與遏止電壓 U_c 都會增大。"
+      },
+      {
+        id: 36, kp: 12, topic: "量子與原子物理", kpTitle: "光強與光電子數目、最大初動能",
+        question: "當入射單色光的頻率小於某金屬的截止頻率 ν₀ 時，若我們將這束入射光的強度增強為原來的 100 倍並持續照射很長時間，會發生什麼結果？",
+        options: [
+          "金屬表面會立即逸出大量光電子",
+          "只要累積足夠能量，幾分鐘後就會有光電子逸出",
+          "依然不會有光電子逸出",
+          "光電子能逸出，但最大初動能接近於零"
+        ],
+        answer: 2,
+        explanation: "光電效應是單個電子一次吸收一個光子的過程。當 ν＜ν₀ 時，單個光子能量 hν＜W₀，無法使電子克服逸出功，增強光強或延長照射時間都不能產生光電效應。"
+      },
+
+      // === 原第 13 題知識點：盧瑟福 α 粒子散射實驗 ===
+      {
+        id: 37, kp: 13, topic: "量子與原子物理", kpTitle: "盧瑟福 α 粒子散射實驗",
+        svg: SVG.rutherfordScattering,
+        question: "如圖為盧瑟福 α 粒子散射實驗的軌跡示意圖。實驗中觀察到有極少數 α 粒子發生超過 90° 的大角度偏轉甚至被彈回，其主要原因為何？",
+        options: [
+          "α 粒子與金原子中的電子發生正面碰撞",
+          "金箔厚度過大，α 粒子被金箔表面完全反射",
+          "α 粒子運動到極接近帶正電且質量極大的原子核時，受到強大的庫侖斥力",
+          "原子核帶負電，吸引 α 粒子繞核旋轉後甩出"
+        ],
+        answer: 2,
+        explanation: "電子質量僅約 α 粒子的 1/7300，無法使 α 粒子大角度偏轉；只有當 α 粒子極靠近集中了全部正電荷與幾乎全部質量的微小原子核時，才會因強烈庫侖斥力發生大角度偏轉。"
+      },
+      {
+        id: 38, kp: 13, topic: "量子與原子物理", kpTitle: "盧瑟福 α 粒子散射實驗",
+        question: "盧瑟福根據 α 粒子散射實驗的結果，否定了湯姆遜的「棗糕模型」（葡萄乾布丁模型），並提出了哪一個著名的原子模型？",
+        options: [
+          "實心球模型",
+          "原子的核式結構模型（行星模型）",
+          "玻爾量子化軌道模型",
+          "電子雲模型"
+        ],
+        answer: 1,
+        explanation: "湯姆遜模型認為正電荷均勻分布於整個原子，無法解釋大角度散射；盧瑟福據此提出原子的核式結構模型，認為原子中心有一個極小的帶正電原子核，電子繞核運動。"
+      },
+      {
+        id: 39, kp: 13, topic: "量子與原子物理", kpTitle: "盧瑟福 α 粒子散射實驗",
+        question: "在盧瑟福 α 粒子散射實驗中，整個裝置必須放在真空容器中進行，且靶材選用極薄的金箔，這樣設計的主要目的是？",
+        options: [
+          "避免 α 粒子與空氣分子碰撞而偏轉或被吸收，並確保 α 粒子在金箔中只發生單次散射",
+          "為了防止金箔在空氣中快速氧化生鏽",
+          "真空能使 α 粒子的帶電量增加",
+          "金的密度很小，容易讓所有 α 粒子全部反彈"
+        ],
+        answer: 0,
+        explanation: "α 粒子電離能力強、穿透力弱，若在空氣中會與氣體分子碰撞而損失能量；選用極薄金箔則是為了讓 α 粒子能穿透並盡量只與單個原子核發生一次作用。"
+      },
+
+      // === 原第 14 題知識點：玻爾氫原子能級躍遷 ===
+      {
+        id: 40, kp: 14, topic: "量子與原子物理", kpTitle: "玻爾氫原子能級躍遷",
+        svg: SVG.bohrLevels,
+        question: "如圖為氫原子能級示意圖。若有一群處於 n＝3 激發態的氫原子自發向低能級躍遷，最多可以輻射出幾種不同頻率的光子？其中波長最短的是哪一次躍遷？",
+        options: [
+          "2 種；從 n＝3 躍遷到 n＝2",
+          "3 種；從 n＝3 躍遷到 n＝1",
+          "3 種；從 n＝3 躍遷到 n＝2",
+          "6 種；從 n＝2 躍遷到 n＝1"
+        ],
+        answer: 1,
+        explanation: "一群處於 n＝3 能級的氫原子向低能級躍遷，可能的組合有 C(3,2)＝3 種（3→2、3→1、2→1）。其中 3→1 能級差最大（12.09 eV），光子能量最大、頻率最高、波長最短。"
+      },
+      {
+        id: 41, kp: 14, topic: "量子與原子物理", kpTitle: "玻爾氫原子能級躍遷",
+        question: "已知氫原子基態（n＝1）能量為 −13.6 eV，n＝2 能級能量為 −3.4 eV，n＝3 能級能量為 −1.51 eV。欲使處於基態的氫原子躍遷到 n＝3 激發態，需用能量為多少的光子照射？",
+        options: [
+          "1.51 eV",
+          "10.2 eV",
+          "12.09 eV",
+          "15.11 eV"
+        ],
+        answer: 2,
+        explanation: "根據玻爾頻率條件，吸收光子的能量必須剛好等於兩能級的能量差：ΔE＝E₃－E₁＝(−1.51)－(−13.6)＝12.09 eV。"
+      },
+      {
+        id: 42, kp: 14, topic: "量子與原子物理", kpTitle: "玻爾氫原子能級躍遷",
+        question: "根據玻爾氫原子模型，當核外電子從高能級（較外層軌道）躍遷到低能級（較內層軌道）並放出光子後，原子的總能量與電子的動能分別如何變化？",
+        options: [
+          "原子總能量減小，電子動能增大",
+          "原子總能量減小，電子動能減小",
+          "原子總能量增大，電子動能增大",
+          "原子總能量增大，電子動能減小"
+        ],
+        answer: 0,
+        explanation: "躍遷放出光子使原子總能量減小；同時電子軌道半徑 r 減小，由庫侖力提供向心力 ke²/r²＝mv²/r 可知，電子速率與動能 Eₖ＝ke²/(2r) 反而增大（電勢能減小得更多）。"
+      },
+
+      // === 原第 15 題知識點：德布羅意物質波 ===
+      {
+        id: 43, kp: 15, topic: "量子與原子物理", kpTitle: "德布羅意物質波",
+        question: "根據德布羅意物質波公式 λ＝h/p，若一個電子與一個質子以相同的速率運動，兩者的德布羅意波長相比何者較長？",
+        options: [
+          "質子的德布羅意波長較長",
+          "電子的德布羅意波長較長",
+          "兩者速率相同，故波長相等",
+          "都不具有物質波性質"
+        ],
+        answer: 1,
+        explanation: "因速率 v 相同，動量 p＝mv 與質量成正比；電子質量遠小於質子質量，動量較小，故由 λ＝h/p 可知電子的德布羅意波長較長。"
+      },
+      {
+        id: 44, kp: 15, topic: "量子與原子物理", kpTitle: "德布羅意物質波",
+        question: "在電子束繞射實驗中，若提高加速電子的電壓，使電子的動能增大，則電子的德布羅意波長會如何變化？",
+        options: [
+          "波長變長，繞射條紋更寬",
+          "波長變短，因為電子的動量增大",
+          "波長不變，只取決於普朗克常量 h",
+          "電子失去波動性，變成純粒子"
+        ],
+        answer: 1,
+        explanation: "加速電壓越高，電子動能 Eₖ 與動量 p＝√(2mEₖ) 越大，因此德布羅意波長 λ＝h/p 變短。"
+      },
+      {
+        id: 45, kp: 15, topic: "量子與原子物理", kpTitle: "德布羅意物質波",
+        question: "電子顯微鏡的分辨本領遠高於普通光學顯微鏡，能觀察到更微小的結構，其主要的物理原因在於？",
+        options: [
+          "電子不帶電，不會受到樣品干擾",
+          "高速電子的德布羅意波長比可見光的波長短得多，繞射效應極微弱",
+          "電子的速度比光速還要快",
+          "電子顯微鏡不需要真空環境即可工作"
+        ],
+        answer: 1,
+        explanation: "顯微鏡的分辨極限受限於繞射效應，波長越短分辨力越高。高速電子的德布羅意波長遠小於可見光波長，因此電子顯微鏡能看清奈米甚至原子尺度結構。"
+      },
+
+      // === 原第 16 題知識點：質子與中子的基本性質 ===
+      {
+        id: 46, kp: 16, topic: "原子核與粒子物理", kpTitle: "質子與中子的基本性質",
+        question: "關於構成原子核的質子與中子，下列關於兩者電荷與質量的比較，何者正確？",
+        options: [
+          "質子帶正電，中子不帶電，兩者質量近似相等且遠大於電子質量",
+          "質子帶正電，中子帶負電，兩者電量大小相等",
+          "質子與中子的質量都與電子相差無幾",
+          "任何穩定原子核的質量都完全由質子決定，中子沒有質量"
+        ],
+        answer: 0,
+        explanation: "質子帶 +1e 電荷，中子為電中性；中子質量略大於質子（兩者相差不到千分之二），且兩者質量都約為電子質量的 1836 倍。"
+      },
+      {
+        id: 47, kp: 16, topic: "原子核與粒子物理", kpTitle: "質子與中子的基本性質",
+        question: "在核物理發展史上，查德威克（Chadwick）用 α 粒子轟擊鈹核發現了一種不帶電、穿透力極強且質量與質子相近的新粒子，這種粒子是？",
+        options: [
+          "電子",
+          "正電子",
+          "中子",
+          "光子"
+        ],
+        answer: 2,
+        explanation: "1932 年查德威克透過 α 粒子轟擊鈹（⁹Be）的實驗發現了中子（¹n），確立了原子核由質子和中子組成的模型。"
+      },
+      {
+        id: 48, kp: 16, topic: "原子核與粒子物理", kpTitle: "質子與中子的基本性質",
+        question: "在研究核反應時，科學家常優先選用「中子」而非質子或 α 粒子作為砲彈去轟擊重原子核，其最主要的原因是？",
+        options: [
+          "中子的質量比 α 粒子大得多",
+          "中子不帶電，接近帶正電的重原子核時不會受到庫侖斥力的排斥",
+          "中子在自然界中可以無限穩定地單獨存在",
+          "中子的運動速度一定等於光速"
+        ],
+        answer: 1,
+        explanation: "質子和 α 粒子均帶正電，靠近高電荷數的重原子核時會受強烈庫侖斥力阻擋；中子不帶電，即使是低能慢中子也能輕易進入原子核誘發核反應。"
+      },
+
+      // === 原第 17 題知識點：原子核組成、質量數、電荷數與同位素 ===
+      {
+        id: 49, kp: 17, topic: "原子核與粒子物理", kpTitle: "原子核組成與同位素",
+        svg: SVG.nuclideSymbol,
+        question: "如圖為某種鈾原子核的符號標示 ²³⁵₉₂U。關於該原子核內部的組成，下列敘述何者正確？",
+        options: [
+          "質子數為 235，中子數為 92",
+          "質子數為 92，中子數為 143，核子數為 235",
+          "質子數為 92，中子數為 235，電子數為 143",
+          "質量數為 92，電荷數為 143"
+        ],
+        answer: 1,
+        explanation: "核素符號中，左下角 92 為電荷數（質子數 Z＝92），左上角 235 為質量數（核子數 A＝235），因此中子數 N＝A－Z＝235－92＝143。"
+      },
+      {
+        id: 50, kp: 17, topic: "原子核與粒子物理", kpTitle: "原子核組成與同位素",
+        question: "氫的三種同位素分別為氕（¹₁H）、氘（²₁H）與氚（³₁H）。關於這三種原子，下列敘述何者正確？",
+        options: [
+          "它們的原子核中質子數相同，但中子數不同",
+          "它們的原子核中中子數相同，但質子數不同",
+          "它們的核子數完全相同，故化學性質不同",
+          "它們在元素週期表中位於三個不同的位置"
+        ],
+        answer: 0,
+        explanation: "同位素是指質子數（原子序）相同、中子數（因而質量數）不同的同一元素的不同原子；由於核外電子數相同，化學性質幾乎相同，在週期表佔同一位置。"
+      },
+      {
+        id: 51, kp: 17, topic: "原子核與粒子物理", kpTitle: "原子核組成與同位素",
+        question: "某電中性原子的核外共有 17 個電子，且其原子核內含有 18 個中子。則該原子核的符號可寫成？",
+        options: [
+          "¹⁸₁₇X",
+          "³⁵₁₈X",
+          "³⁵₁₇X",
+          "¹⁷₃₅X"
+        ],
+        answer: 2,
+        explanation: "電中性原子的質子數等於核外電子數，即 Z＝17；質量數（核子數）A＝質子數＋中子數＝17＋18＝35，故原子核記為 ³⁵₁₇X。"
+      },
+
+      // === 原第 18 題知識點：α 與 β 衰變規律 ===
+      {
+        id: 52, kp: 18, topic: "原子核與粒子物理", kpTitle: "α 衰變與 β 衰變規律",
+        question: "放射性元素 ²³⁸₉₂U 發生一次 α 衰變後變成釷核（Th），則這個新生成的釷核之質量數與電荷數分別為？",
+        options: [
+          "質量數 234，電荷數 90",
+          "質量數 236，電荷數 90",
+          "質量數 234，電荷數 91",
+          "質量數 238，電荷數 93"
+        ],
+        answer: 0,
+        explanation: "α 粒子即氦核 ⁴₂He。根據質量數與電荷數守恆，一次 α 衰變使質量數減少 4（238－4＝234）、電荷數減少 2（92－2＝90）。"
+      },
+      {
+        id: 53, kp: 18, topic: "原子核與粒子物理", kpTitle: "α 衰變與 β 衰變規律",
+        question: "某放射性原子核 ᴬ_Z X 經過一連串衰變後，變為新核 ᴬ⁻⁸_{Z⁻2} Y。請問在此衰變過程中，一共發生了幾次 α 衰變與幾次 β 衰變？",
+        options: [
+          "2 次 α 衰變，1 次 β 衰變",
+          "2 次 α 衰變，2 次 β 衰變",
+          "4 次 α 衰變，2 次 β 衰變",
+          "1 次 α 衰變，2 次 β 衰變"
+        ],
+        answer: 1,
+        explanation: "β 衰變不改變質量數，故質量數減少 8 完全由 α 衰變造成：α 衰變次數＝8÷4＝2 次。2 次 α 衰變使電荷數減少 4，而總電荷數只減少 2，故必發生了 2 次 β 衰變（每次使電荷數＋1）。"
+      },
+      {
+        id: 54, kp: 18, topic: "原子核與粒子物理", kpTitle: "α 衰變與 β 衰變規律",
+        question: "在原子核的 β⁻ 衰變過程中，原子核會釋放出一個高速電子（⁰₋₁e）。關於這個電子的來源，下列敘述何者正確？",
+        options: [
+          "原子核內部原本就預先存在許多電子",
+          "是原子核外的內層電子被彈出原子",
+          "是原子核內的一個中子轉化為一個質子的同時產生的",
+          "是原子核內的一個質子分裂成兩個電子"
+        ],
+        answer: 2,
+        explanation: "原子核內並沒有自由電子；β⁻ 衰變的本質是核內一個中子轉變為一個質子，同時釋放出一個電子和一個反微中子（¹₀n → ¹₁p + ⁰₋₁e + ν̄）。"
+      },
+
+      // === 原第 19 題知識點：三種射線在電場/磁場中的偏轉與性質 ===
+      {
+        id: 55, kp: 19, topic: "原子核與粒子物理", kpTitle: "三種射線的偏轉與性質",
+        svg: SVG.magneticDeflection,
+        question: "如圖所示，放射源發出的 α、β、γ 三種射線垂直射入垂直紙面向內的勻強磁場中，形成 ①、②、③ 三條軌跡。下列對應關係何者正確？",
+        options: [
+          "① 為 β 射線，② 為 γ 射線，③ 為 α 射線",
+          "① 為 α 射線，② 為 γ 射線，③ 為 β 射線",
+          "① 為 γ 射線，② 為 α 射線，③ 為 β 射線",
+          "① 與 ③ 都帶正電，只是質量不同"
+        ],
+        answer: 1,
+        explanation: "γ 射線不帶電不偏轉，故為 ②；磁場向內、粒子向上運動，依左手定則，帶正電的 α 射線受洛倫茲力向左偏（且因荷質比小、半徑大）為 ①；帶負電的 β 射線向右偏且半徑小為 ③。"
+      },
+      {
+        id: 56, kp: 19, topic: "原子核與粒子物理", kpTitle: "三種射線的偏轉與性質",
+        svg: SVG.penetration,
+        question: "如圖所示，分別用一張紙片、一塊薄鋁板和一塊厚鉛板來阻擋 α、β、γ 三種射線。關於三種射線的穿透本領與電離本領，下列敘述何者正確？",
+        options: [
+          "α 射線穿透本領最強，電離本領最弱",
+          "γ 射線電離本領最強，穿透本領最弱",
+          "α 射線電離本領最強但穿透本領最弱（一張紙即可擋住）；γ 射線穿透本領最強",
+          "β 射線無法穿透一張紙片"
+        ],
+        answer: 2,
+        explanation: "α 粒子帶電量大且質量大，電離本領最強，但穿透本領最弱，一張紙就能擋住；β 射線可穿透幾毫米鋁板；γ 射線為高能光子，穿透本領最強，需厚鉛板或混凝土才能大幅衰減。"
+      },
+      {
+        id: 57, kp: 19, topic: "原子核與粒子物理", kpTitle: "三種射線的偏轉與性質",
+        question: "將 α、β、γ 三種射線垂直射入水平向右（左側為正極板、右側為負極板）的勻強電場中，三種射線的偏轉方向分別為？",
+        options: [
+          "α 射線向右偏（偏向負極板），β 射線向左偏（偏向正極板），γ 射線不偏轉",
+          "α 射線向左偏，β 射線向右偏，γ 射線不偏轉",
+          "α 與 β 射線都向右偏，γ 射線向左偏",
+          "三種射線在電場中都不會發生偏轉"
+        ],
+        answer: 0,
+        explanation: "電場方向由正極板指向負極板（向右）。帶正電的 α 射線受電場力向右偏向負極板；帶負電的 β 射線受力向左偏修正極板；不帶電的 γ 射線不受電場力，沿直線前進。"
+      },
+
+      // === 原第 20 題知識點：強核力的特性 ===
+      {
+        id: 58, kp: 20, topic: "原子核與粒子物理", kpTitle: "強核力的特性",
+        question: "原子核內聚集了多個帶正電的質子，質子間存在強大的庫侖斥力，但原子核並不會因此瓦解，這說明強核力具有什麼特點？",
+        options: [
+          "強核力只存在於質子與質子之間，而且是斥力",
+          "在核尺度（約 10⁻¹⁵ m）範圍內，強核力的引力遠大於質子間的庫侖斥力",
+          "原子核內的質子彼此之間沒有庫侖斥力",
+          "萬有引力把質子緊緊吸在一起"
+        ],
+        answer: 1,
+        explanation: "核子之間存在強大的強交互作用（強核力），在約 10⁻¹⁵ m 的短程範圍內表現為極強的吸引力，遠大於庫侖斥力，從而維持原子核穩定。"
+      },
+      {
+        id: 59, kp: 20, topic: "原子核與粒子物理", kpTitle: "強核力的特性",
+        question: "關於強核力的「飽和性」與「電荷無關性」，下列敘述何者正確？",
+        options: [
+          "質子與質子之間的強核力遠大於中子與中子之間的強核力",
+          "每個核子會與原子核內的所有其他核子（不論距離多遠）都產生相同的強核力",
+          "每個核子只與它緊鄰的核子發生強核力作用，且質子–質子、質子–中子、中子–中子間的核力幾乎相等",
+          "強核力的作用範圍與電磁力一樣屬於無限長程力"
+        ],
+        answer: 2,
+        explanation: "強核力是短程力，每個核子只與相鄰核子作用（飽和性），且與核子是否帶電無關（電荷無關性）。"
+      },
+      {
+        id: 60, kp: 20, topic: "原子核與粒子物理", kpTitle: "強核力的特性",
+        question: "當原子核內的兩個核子之間的距離大於約 2×10⁻¹⁵ m（幾個費米）時，它們之間的強核力大小會如何變化？",
+        options: [
+          "隨距離平方反比緩慢減小，在原子尺度仍很顯著",
+          "急劇減小並迅速趨近於零",
+          "隨距離增大而變得更強（如同彈簧）",
+          "保持恆定不變"
+        ],
+        answer: 1,
+        explanation: "強核力屬於短程力，作用半徑僅約 10⁻¹⁵ m（1 fm）量級；一旦距離超過幾個費米，強核力會急劇衰減為零。"
+      },
+
+      // === 原第 21 題知識點：結合能與比結合能 ===
+      {
+        id: 61, kp: 21, topic: "原子核與粒子物理", kpTitle: "結合能與比結合能",
+        svg: SVG.bindingEnergyCurve,
+        question: "如圖為原子核的比結合能（平均結合能）隨質量數 A 變化的曲線。根據該曲線，下列哪一類原子核的比結合能最大、結構最穩定？",
+        options: [
+          "質量數很小的輕核（如 ²H）",
+          "中等質量的原子核（如 ⁵⁶Fe 附近）",
+          "質量數很大的重核（如 ²³⁸U）",
+          "所有原子核的比結合能都相等"
+        ],
+        answer: 1,
+        explanation: "由比結合能曲線可見，比結合能曲線在質量數 A≈50–60 的中等質量原子核（如鐵 ⁵⁶Fe）處達到最高峰，表示把每個核子拆散所需的平均能量最大，原子核最穩定。"
+      },
+      {
+        id: 62, kp: 21, topic: "原子核與粒子物理", kpTitle: "結合能與比結合能",
+        question: "從「比結合能」的角度來解釋，為什麼重核裂變與輕核聚變都能夠釋放出巨大的核能？",
+        options: [
+          "因為裂變和聚變後，生成的新核比結合能都比原來的反應物核更大",
+          "因為裂變和聚變後，生成的新核比結合能都比原來的反應物核更小",
+          "因為反應前後核子的總數增加了",
+          "因為電子參與了原子核內部的化學鍵重組"
+        ],
+        answer: 0,
+        explanation: "不論是重核分裂成中等核，還是輕核聚合成較重的核，產物的比結合能都比反應物大，代表產物總結合能更高、系統總能量更低，多餘的能量便以核能形式釋放出來。"
+      },
+      {
+        id: 63, kp: 21, topic: "原子核與粒子物理", kpTitle: "結合能與比結合能",
+        question: "當 Z 個自由質子與 N 個自由中子結合成一個穩定的原子核時，關於此過程的能量與質量變化，下列敘述何者正確？",
+        options: [
+          "必須從外界吸收等於結合能的能量，總質量增加",
+          "會向外放出等於該原子核結合能的能量，且原子核質量小於自由核子總質量",
+          "既不吸收也不放出能量，總質量嚴格守恆",
+          "只會放出能量，但原子核質量等於自由核子總質量"
+        ],
+        answer: 1,
+        explanation: "拆散原子核需要吸收「結合能」，反之自由核子結合成原子核時則會放出等量的結合能，同時伴有質量虧損（原子核靜止質量小於各自由核子靜止質量之和）。"
+      },
+
+      // === 原第 22 題知識點：核裂變與核聚變 ===
+      {
+        id: 64, kp: 22, topic: "原子核與粒子物理", kpTitle: "核裂變與核聚變",
+        svg: SVG.chainReaction,
+        question: "如圖為目前核能發電廠反應爐內進行的核心過程示意。關於此核反應的類型與原理，下列敘述何者正確？",
+        options: [
+          "屬於可控核聚變，靠高溫電漿維持",
+          "屬於可控核裂變，利用減速劑控制中子速度以維持穩定的鏈式反應",
+          "屬於天然放射性衰變，完全不需要中子參與",
+          "屬於氫與氧的燃燒反應"
+        ],
+        answer: 1,
+        explanation: "目前商轉的核電廠均利用鈾-235 或鈽-239 的「可控核裂變」鏈式反應發電，並使用控制棒吸收多餘中子以控制反應速率。"
+      },
+      {
+        id: 65, kp: 22, topic: "原子核與粒子物理", kpTitle: "核裂變與核聚變",
+        question: "與核裂變發電相比，科學家積極研發可控核聚變（熱核反應）的主要原因不包括下列哪一項？",
+        options: [
+          "核聚變平均每個核子釋放的能量比核裂變更大",
+          "聚變原料（如海水中的氘）在地球上儲量極為豐富",
+          "核聚變產生的長壽命放射性核廢料極少，較為潔淨安全",
+          "核聚變可以在室溫下輕易自發進行，設備極其簡單"
+        ],
+        answer: 3,
+        explanation: "核聚變需要極高溫度與壓力才能克服核間庫侖斥力，可控核聚變的技術門檻極高，絕無法在室溫下自發進行。"
+      },
+      {
+        id: 66, kp: 22, topic: "原子核與粒子物理", kpTitle: "核裂變與核聚變",
+        question: "觀察下列兩個核反應方程式：\n(甲) ²₁H + ³₁H → ⁴₂He + ¹₀n\n(乙) ²³⁵₉₂U + ¹₀n → ¹⁴¹₅₆Ba + ⁹²₃₆Kr + 3¹₀n\n這兩個反應分別屬於哪一類核反應？",
+        options: [
+          "(甲) 為核裂變，(乙) 為核聚變",
+          "(甲) 為核聚變，(乙) 為核裂變",
+          "兩者均為 α 衰變",
+          "兩者均為化學反應"
+        ],
+        answer: 1,
+        explanation: "(甲) 中兩個輕核（氘與氚）結合成較重的氦核，屬於核聚變；(乙) 中重核鈾-235 吸收中子後分裂成鋇與氪兩個中等質量核，屬於核裂變。"
+      },
+
+      // === 原第 23 題知識點：質能方程與質量虧損 ===
+      {
+        id: 67, kp: 23, topic: "原子核與粒子物理", kpTitle: "質能方程與質量虧損",
+        question: "在核反應中若出現了質量虧損 Δm，依據愛因斯坦質能方程 ΔE＝Δmc² 放出巨大能量。關於「質量虧損」的理解，下列何者正確？",
+        options: [
+          "質量虧損代表反應後的質子或中子總數減少了",
+          "質量虧損是指系統靜止質量的減少，轉化為產物動能與輻射光子能量釋出",
+          "質量虧損只在化學燃燒中出現，核反應不會出現",
+          "公式中的 c 代表聲速"
+        ],
+        answer: 1,
+        explanation: "核反應前後核子數（質量數）嚴格守恆，並沒有核子消失；質量虧損是反應前後靜止質量的差值，對應釋放出的能量 ΔE＝Δmc²（c 為真空光速）。"
+      },
+      {
+        id: 68, kp: 23, topic: "原子核與粒子物理", kpTitle: "質能方程與質量虧損",
+        question: "在原子核物理計算中，1 個原子質量單位（1 u）的質量虧損約相當於釋放 931.5 MeV 的能量。若某次核反應測得質量虧損為 0.02 u，則這次反應放出的能量約為多少？",
+        options: [
+          "18.63 MeV",
+          "93.15 MeV",
+          "465.75 MeV",
+          "1863 MeV"
+        ],
+        answer: 0,
+        explanation: "依據質能對應關係，放出的能量 ΔE＝0.02 × 931.5 MeV＝18.63 MeV。"
+      },
+      {
+        id: 69, kp: 23, topic: "原子核與粒子物理", kpTitle: "質能方程與質量虧損",
+        question: "核電廠消耗極少量的核燃料就能發出龐大的電能，而火力發電需要燃燒大量煤炭，其根本差異在於？",
+        options: [
+          "核反應的質量虧損遠大於化學反應，依 ΔE＝Δmc² 釋放的能量比化學反應高出百萬倍以上",
+          "核反應不需要遵守能量守恆定律",
+          "核電廠是利用原子外層電子的重組發電",
+          "煤炭燃燒時完全沒有質量變化，也不放出熱量"
+        ],
+        answer: 0,
+        explanation: "無論核反應或化學反應都遵守質能關係，但核反應涉及強核力，反應前後質量虧損的比例比化學反應高出數個數量級，因此單位質量釋放的能量極為驚人。"
+      },
+
+      // === 原第 24 題知識點：太陽內部的核聚變及條件 ===
+      {
+        id: 70, kp: 24, topic: "原子核與粒子物理", kpTitle: "太陽內部的核聚變與條件",
+        question: "太陽內部每秒都釋放出巨大的光和熱，維持太陽數十億年穩定發光的主要核反應過程是？",
+        options: [
+          "重核鈾裂變成較輕的原子核",
+          "氫核（質子）聚變成氦核的熱核聚變反應",
+          "碳與氧在高溫下的劇烈化學燃燒",
+          "太陽核心的放射性元素自然 α 衰變"
+        ],
+        answer: 1,
+        explanation: "太陽核心主要由氫組成，在約 1500 萬度的高溫與極高壓下，持續進行氫核聚變成氦核的熱核聚變反應，釋放龐大能量。"
+      },
+      {
+        id: 71, kp: 24, topic: "原子核與粒子物理", kpTitle: "太陽內部的核聚變與條件",
+        question: "在地球常溫常壓下，將氘氣和氚氣裝在同一個氣瓶中並不會發生核聚變，非得在千萬度以上的極高溫才能進行，原因是？",
+        options: [
+          "常溫下原子核不帶電，沒有交互作用",
+          "原子核都帶正電，必須有極高熱運動動能才能克服彼此間的庫侖斥力，進入強核力作用範圍",
+          "高溫能把原子核先分解成電子和夸克",
+          "常溫下中子會立刻變成質子"
+        ],
+        answer: 1,
+        explanation: "兩個帶正電的輕核在接近時會受到強大的庫侖靜電斥力；只有達到極高溫度使原子核動能足夠大，才能克服庫侖位壘，接近到 10⁻¹⁵ m 的強核力範圍內發生聚變。"
+      },
+      {
+        id: 72, kp: 24, topic: "原子核與粒子物理", kpTitle: "太陽內部的核聚變與條件",
+        question: "科學家在地球上建造「人造太陽」（如托卡馬克核聚變實驗裝置）時，由於反應溫度高達上億度，沒有任何固體容器能直接承受，目前主要採用什麼方式約束高溫電漿體？",
+        options: [
+          "用極厚的玻璃牆直接包覆",
+          "利用超導線圈產生的強磁場進行「磁約束」",
+          "利用地球引力把電漿體壓在地面",
+          "把裝置浸泡在液態水中降溫"
+        ],
+        answer: 1,
+        explanation: "高溫電漿體由帶電粒子組成，在托卡馬克等裝置中可利用強大的環形磁場對帶電粒子施加洛倫茲力，使其懸浮約束在真空室內而不接觸器壁。"
+      },
+
+      // === 原第 25 題知識點：質子與中子的夸克結構 ===
+      {
+        id: 73, kp: 25, topic: "原子核與粒子物理", kpTitle: "質子與中子的夸克結構",
+        svg: SVG.quarkModel,
+        question: "如圖所示，已知上夸克（u）帶電量為 +2/3 e，下夸克（d）帶電量為 −1/3 e。根據質子（uud）與中子（udd）的夸克組成，兩者所帶總電量的計算分別為？",
+        options: [
+          "質子：(+2/3 + 2/3 − 1/3)e＝+e；中子：(+2/3 − 1/3 − 1/3)e＝0",
+          "質子：(+2/3 − 1/3 − 1/3)e＝0；中子：(+2/3 + 2/3 − 1/3)e＝+e",
+          "質子：+2e；中子：−1e",
+          "質子與中子內部各只有兩個夸克"
+        ],
+        answer: 0,
+        explanation: "質子由 2 個上夸克與 1 個下夸克組成：2/3 + 2/3 − 1/3 ＝ +1e；中子由 1 個上夸克與 2 個下夸克組成：2/3 − 1/3 − 1/3 ＝ 0（電中性）。"
+      },
+      {
+        id: 74, kp: 25, topic: "原子核與粒子物理", kpTitle: "質子與中子的夸克結構",
+        question: "在粒子物理的標準模型中，下列哪一組粒子目前被視為沒有更深一層內部結構的「基本粒子」？",
+        options: [
+          "質子與中子",
+          "電子與夸克",
+          "α 粒子與氫原子核",
+          "中子與原子"
+        ],
+        answer: 1,
+        explanation: "質子和中子都由三個夸克組成（屬於強子/重子），並非基本粒子；電子（屬於輕子）和夸克目前在實驗上未發現內部結構，屬於基本粒子。"
+      },
+      {
+        id: 75, kp: 25, topic: "原子核與粒子物理", kpTitle: "質子與中子的夸克結構",
+        question: "儘管物理學家透過高能對撞實驗證實了質子與中子內部存在夸克，但至今仍未在自然界中觀察到單獨自由存在的單個夸克，這種現象稱為什麼？",
+        options: [
+          "光電效應",
+          "夸克禁閉",
+          "核裂變",
+          "偏振現象"
+        ],
+        answer: 1,
+        explanation: "夸克之間透過膠子傳遞強交互作用，當試圖把夸克彼此拉開時，交互作用能量會不斷增大並產生新的夸克對，使夸克總是束縛在一起，此現象稱為「夸克禁閉」。"
+      }
+    ];
+
+    const LABELS = ['A', 'B', 'C', 'D'];
+    const questionsListEl = document.getElementById('questions-list');
+
+    function renderAllQuestions() {
+      const total = ALL_QUESTIONS.length;
+      questionsListEl.innerHTML = '';
+
+      ALL_QUESTIONS.forEach((q, idx) => {
+        const card = document.createElement('article');
+        card.className = 'bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-7';
+
+        const svgHtml = q.svg
+          ? `<div class="mb-5 p-4 rounded-xl bg-slate-50 border border-slate-200 svg-box">${q.svg}</div>`
+          : '';
+
+        const optionsHtml = q.options.map((optText, optIdx) => {
+          const isCorrect = optIdx === q.answer;
+          const rowClass = isCorrect
+            ? 'w-full text-left p-3.5 sm:p-4 rounded-xl border border-emerald-500 bg-emerald-50 text-emerald-950 font-medium flex items-start gap-3'
+            : 'w-full text-left p-3.5 sm:p-4 rounded-xl border border-slate-200 bg-slate-50/60 text-slate-600 flex items-start gap-3';
+          const badgeClass = isCorrect
+            ? 'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 bg-emerald-600 text-white'
+            : 'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 bg-slate-200 text-slate-600';
+          const markHtml = isCorrect
+            ? `<span class="text-sm font-bold shrink-0 mt-0.5 text-emerald-600">✓ 參考答案</span>`
+            : '';
+
+          return `
+            <div class="${rowClass}">
+              <span class="${badgeClass}">${LABELS[optIdx]}</span>
+              <span class="text-sm sm:text-base leading-relaxed flex-1">${optText}</span>
+              ${markHtml}
+            </div>
+          `;
+        }).join('');
+
+        card.innerHTML = `
+          <!-- Question Meta -->
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-2.5 py-1 rounded-md bg-indigo-600 text-white text-xs font-bold">
+              第 ${idx + 1} / ${total} 題
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-slate-100 text-slate-700 text-xs font-medium">
+              ${q.topic}
+            </span>
+            <span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200 text-xs font-medium">
+              原第 ${q.kp} 題知識點・${q.kpTitle}
+            </span>
+          </div>
+
+          ${svgHtml}
+
+          <!-- Question Text -->
+          <h2 class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed mb-5 whitespace-pre-line">${q.question}</h2>
+
+          <!-- Options List -->
+          <div class="space-y-3">
+            ${optionsHtml}
+          </div>
+
+          <!-- Reference Answer & Explanation -->
+          <div class="mt-6 rounded-xl p-4 sm:p-5 border bg-emerald-50 border-emerald-200">
+            <div class="flex items-center gap-2 mb-2">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold text-white shrink-0 bg-emerald-600">✓</span>
+              <h3 class="font-bold text-sm sm:text-base text-emerald-900">參考答案：${LABELS[q.answer]}</h3>
+            </div>
+            <p class="text-sm text-slate-700 leading-relaxed">${q.explanation}</p>
+          </div>
+        `;
+
+        questionsListEl.appendChild(card);
+      });
+    }
+
+    renderAllQuestions();
+  </script>
+</body>
+</html>
